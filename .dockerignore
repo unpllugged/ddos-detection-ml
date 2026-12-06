@@ -1,0 +1,8 @@
+.git
+.dvc
+.venv
+mlruns
+mlflow_server
+results
+__pycache__
+data/dataset.csv

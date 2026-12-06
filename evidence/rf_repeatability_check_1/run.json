@@ -1,0 +1,43 @@
+{
+  "name": "rf_repeatability_check_1",
+  "tracking": "local JSON (not MLflow)",
+  "run_id": null,
+  "params": {
+    "model": "RandomForest",
+    "n_estimators": 100,
+    "max_depth": "None",
+    "random_state": 42,
+    "n_jobs": 1,
+    "test_size": 0.2,
+    "stratify": true,
+    "n_train": 8000,
+    "n_val": 2000,
+    "preprocess": "median + StandardScaler"
+  },
+  "tags": {
+    "git_commit": "b30d74c296343c1902c45cd76e3fd23423bccae4",
+    "data_md5": "0b8ccfdbe19efaec9b2b863e1819eacc",
+    "data_sha256": "c70e83a438d07bdc221422165d0324770f1304b54586fd299c17cbb4a98019ec",
+    "python": "3.13.5",
+    "sklearn": "1.8.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "dataset": "synthetic_PR4_PR5"
+  },
+  "metrics": {
+    "f1_score": 0.8835883041182544,
+    "f1_macro": 0.84060201489243,
+    "f1_attack": 0.7514188422247446,
+    "precision_macro": 0.8988061881658815,
+    "recall_macro": 0.8087018481755324,
+    "accuracy": 0.8905,
+    "roc_auc": 0.9347973624289414,
+    "tn": 1450,
+    "fp": 32,
+    "fn": 187,
+    "tp": 331,
+    "train_time_s": 3.302646518999609
+  },
+  "prediction_sha256": "b71972b3fd4d2135d0297e53aa555ea57ca9b92c2f1c0fc5e0ed8c7e9de4bd62"
+}

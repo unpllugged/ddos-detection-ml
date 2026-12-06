@@ -1,0 +1,4 @@
+b30d74c docs: prepare reproducible release metadata
+8560bca feat: baseline training and prepared data tracking metadata
+2d61560 build: configure Docker and MLflow server
+f976134 chore: pin dependencies and ignore generated files

@@ -1,0 +1,22 @@
+{
+  "title": "Reproducible Random Forest benchmark for DDoS detection research (synthetic data)",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "description": "Research artifact for PR6: source code, Docker and MLflow configuration, synthetic benchmark generator, checksums and local repeatability evidence. The synthetic dataset does not represent real network traffic.",
+  "creators": [
+    {
+      "name": "unpllugged"
+    }
+  ],
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": [
+    "reproducibility",
+    "machine learning",
+    "docker",
+    "mlflow",
+    "DVC",
+    "DDoS detection",
+    "synthetic data"
+  ]
+}

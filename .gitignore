@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+mlruns/
+mlflow_server/
+results/
+.dvc/cache/
+.dvc/tmp/
+.dvc/config.local

@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite this record."
+title: "Reproducible Random Forest benchmark for DDoS detection research"
+authors:
+  - name: unpllugged
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/unpllugged/ddos-detection-ml"
