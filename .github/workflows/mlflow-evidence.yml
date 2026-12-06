@@ -32,32 +32,50 @@ jobs:
             if curl -fsS http://127.0.0.1:5000/health; then break; fi
             sleep 1
           done
+          curl -fsS http://127.0.0.1:5000/health
           python train.py --repeat 2
           mkdir -p screenshots
           python - <<'PY'
+          import json
+          from pathlib import Path
           import mlflow
           from playwright.sync_api import sync_playwright
           client = mlflow.MlflowClient()
           exp = client.get_experiment_by_name('reproducibility-benchmark')
           runs = client.search_runs([exp.experiment_id])
           assert len(runs) == 2, len(runs)
+          assert all(r.info.status == 'FINISHED' for r in runs)
           run = next(r for r in runs if r.info.run_name == 'rf_baseline')
           base = 'http://127.0.0.1:5000'
+          failures = []
           with sync_playwright() as p:
               browser = p.chromium.launch()
               page = browser.new_page(viewport={'width': 1600, 'height': 1050}, device_scale_factor=1)
-              page.goto(f'{base}/#/experiments/{exp.experiment_id}')
-              page.get_by_text('rf_baseline', exact=True).first.wait_for(timeout=30000)
-              page.get_by_text('rf_repeatability_check_1', exact=True).first.wait_for(timeout=30000)
-              page.screenshot(path='screenshots/01-experiment-runs.png', full_page=True)
-              page.goto(f'{base}/#/experiments/{exp.experiment_id}/runs/{run.info.run_id}')
-              page.get_by_text('f1_macro', exact=True).first.wait_for(timeout=30000)
-              page.screenshot(path='screenshots/02-baseline-details.png', full_page=True)
-              page.get_by_text('Artifacts', exact=True).first.click()
-              page.get_by_text('confusion.png', exact=True).first.click(timeout=30000)
-              page.locator('img').last.wait_for(timeout=15000)
-              page.screenshot(path='screenshots/03-confusion-artifact.png', full_page=True)
+              page.on('pageerror', lambda error: print('Browser error:', error, flush=True))
+              page.on('console', lambda msg: print('Browser console:', msg.text, flush=True) if msg.type == 'error' else None)
+              def capture(name, url, expected, image=False):
+                  try:
+                      page.goto(url, wait_until='domcontentloaded', timeout=60000)
+                      for label in expected:
+                          page.get_by_text(label, exact=False).filter(visible=True).first.wait_for(timeout=45000)
+                      if image:
+                          page.wait_for_function("Array.from(document.images).some(i => i.complete && i.naturalWidth >= 300 && i.naturalHeight >= 200)", timeout=30000)
+                      page.wait_for_timeout(1200)
+                      page.screenshot(path=f'screenshots/{name}.png', full_page=True)
+                      print(f'Captured {name} at {page.url}', flush=True)
+                  except Exception as error:
+                      failures.append(f'{name}: {error}')
+                      Path(f'screenshots/{name}-debug.txt').write_text(page.url+'\n'+page.locator('body').inner_text(timeout=5000), encoding='utf-8')
+                      page.screenshot(path=f'screenshots/{name}-debug.png', full_page=True)
+                      print(failures[-1], flush=True)
+              experiment_url = f'{base}/#/experiments/{exp.experiment_id}'
+              run_url = f'{experiment_url}/runs/{run.info.run_id}'
+              capture('01-experiment-runs', experiment_url+'/runs', ['rf_baseline','rf_repeatability_check_1'])
+              capture('02-baseline-details', run_url, ['rf_baseline','f1_macro'])
+              capture('03-confusion-artifact', run_url+'/artifacts/confusion.png', ['confusion.png'], image=True)
               browser.close()
+          Path('screenshots/capture-status.json').write_text(json.dumps({'experiment_id':exp.experiment_id,'run_ids':[r.info.run_id for r in runs],'failures':failures},indent=2))
+          assert not failures, failures
           PY
       - uses: actions/upload-artifact@v4
         if: always()
